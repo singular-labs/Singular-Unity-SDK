@@ -31,7 +31,7 @@ namespace Singular
         public static bool Initialized { get; private set; } = false;
         
         private const string UNITY_WRAPPER_NAME = "Unity";
-        private const string UNITY_VERSION      = "5.12.0";
+        private const string UNITY_VERSION      = "5.12.1";
 
 
 
@@ -395,6 +395,7 @@ namespace Singular
 
     [DllImport("__Internal")]
     private static extern void CustomRevenueWithAttributes_(string eventName, string currency, double amount, string attributesJson);
+    private static readonly object nsDictionaryLock = new object();
 
     // Auxiliary functions;
     [DllImport("__Internal")]
@@ -635,6 +636,7 @@ namespace Singular
             if (!Application.isEditor)
             {
 #if UNITY_IOS
+            lock (nsDictionaryLock) {
             Init_NSDictionary();
             Init_NSMasterArray();
 
@@ -681,6 +683,7 @@ namespace Singular
 
             Free_NSDictionary();
             Free_NSMasterArray();
+            }
 
             return true;
 #endif
@@ -776,6 +779,7 @@ namespace Singular
             if (!Application.isEditor)
             {
 #if UNITY_IOS
+            lock (nsDictionaryLock) {
             Init_NSDictionary();
             Init_NSMasterArray();
 
@@ -837,6 +841,7 @@ namespace Singular
             SendEventWithArgs(name);
             Free_NSDictionary();
             Free_NSMasterArray();
+            }
 #elif UNITY_ANDROID
             AndroidJavaObject json = new AndroidJavaObject("org.json.JSONObject", JsonConvert.SerializeObject(args, Formatting.None));
             if (singular != null) {
